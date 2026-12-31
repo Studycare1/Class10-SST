@@ -345,9 +345,7 @@ function submitQuiz() {
     if (!box) return;
 
     box.querySelectorAll('.opt').forEach(el => {
-      el.classList.remove('selected');
-      el.classList.remove('correct');
-      el.classList.remove('wrong');
+      el.classList.remove('selected', 'correct', 'wrong');
     });
 
     const correctOpt = box.querySelector('.opt[data-oi="' + q.answer + '"]');
@@ -355,7 +353,6 @@ function submitQuiz() {
 
     if (ans === undefined) {
       unattempted++;
-      // unattempted: sahi answer green hi rahega
     } else if (ans === q.answer) {
       correct++;
     } else {
@@ -384,8 +381,8 @@ function submitQuiz() {
     '<br>❌ गलत: ' + wrong + ' | ⏭ छोड़े: ' + unattempted +
     '<br>📊 प्रतिशत: ' + pct + '% | ⏱ समय: ' + timeTaken;
 
-  // Result show? Nahi—user questions pe green/red dekh sake, isliye scroll top + score bottom me
-  document.querySelector('#quiz-screen .btn.gray').scrollIntoView({ behavior: 'smooth' });
+  document.getElementById('result-screen').classList.remove('hidden');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
 function goHome() {
