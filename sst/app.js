@@ -527,3 +527,17 @@ function closeAdmin() {
   if (m) m.style.display = 'none';
 }
 function openAdmin() { handleAdminClick(); }
+
+// Auto init on load
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', initApp);
+} else {
+  initApp();
+}
+
+// Auto init on page load
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', initApp);
+} else {
+  initApp();
+}
