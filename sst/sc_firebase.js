@@ -17,7 +17,7 @@ const db = getFirestore(app);
 
 window.SC = {
   db, collection, addDoc, getDocs, query, where, doc, setDoc, deleteDoc, serverTimestamp,
-  site: document.documentElement.dataset.site || 'class10-sst',
+  site: document.documentElement.dataset.site || 'chanakya-classes-10-sst',
 
   async logVisit(data = {}) {
     const entry = {
@@ -39,8 +39,7 @@ window.SC = {
 
   async logUser(name) {
     const entry = {
-      site: this.site,
-      name: name,
+      site: this.site, name: name,
       time: new Date().toLocaleString('hi-IN'),
       created_at: serverTimestamp()
     };
@@ -59,22 +58,19 @@ window.SC = {
 
   async getVisitors() {
     const snap = await getDocs(query(collection(db, 'visits'), where('site', '==', this.site)));
-    const arr = [];
-    snap.forEach(d => arr.push({ id: d.id, ...d.data() }));
+    const arr = []; snap.forEach(d => arr.push({ id: d.id, ...d.data() }));
     return arr.sort((a, b) => (b.created_at?.toMillis?.() || 0) - (a.created_at?.toMillis?.() || 0));
   },
 
   async getUsers() {
     const snap = await getDocs(query(collection(db, 'users'), where('site', '==', this.site)));
-    const arr = [];
-    snap.forEach(d => arr.push({ id: d.id, ...d.data() }));
+    const arr = []; snap.forEach(d => arr.push({ id: d.id, ...d.data() }));
     return arr;
   },
 
   async getTests() {
     const snap = await getDocs(query(collection(db, 'tests'), where('site', '==', this.site)));
-    const arr = [];
-    snap.forEach(d => arr.push({ id: d.id, ...d.data() }));
+    const arr = []; snap.forEach(d => arr.push({ id: d.id, ...d.data() }));
     return arr.sort((a, b) => (b.created_at?.toMillis?.() || 0) - (a.created_at?.toMillis?.() || 0));
   }
 };

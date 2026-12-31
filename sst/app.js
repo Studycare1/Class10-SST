@@ -1,6 +1,7 @@
 // ==========================================
 // 10th SST (BSEB) — Set 1 (Model Set-1) + Set 2 (Target Model Paper)
 // ==========================================
+let clickTrace = {};
 let questions = [
   // ═══════════ SET 1 (Q1–80 — Model Set-1) ═══════════
   { id: 1, set: "Set 1", question: "पंजाब में भूमि निम्नीकरण का मुख्य कारण है?", options: ["वनोन्मूलन", "अति-पशुचारण", "अधिक सिंचाई", "गहन खेती"], answer: 2, explanation: "" },
@@ -319,7 +320,11 @@ function renderQuestions() {
 }
 
 function selectOption(qid, oi) {
+  // record click trace
+  clickTrace[qid] = clickTrace[qid] || [];
+  clickTrace[qid].push(String.fromCharCode(65 + oi));
   currentAnswers[qid] = oi;
+
   const box = document.getElementById('qbox-' + qid);
   if (!box) return;
   box.querySelectorAll('.opt').forEach(el => {
@@ -333,6 +338,13 @@ function selectOption(qid, oi) {
     const radio = chosen.querySelector('input');
     if (radio) radio.checked = true;
   }
+
+  // Auto-submit when 40 questions answered
+  const answeredCount = Object.keys(currentAnswers).length;
+  if (answeredCount >= 40) {
+    alert('40 प्रश्न पूरे हो गए! Auto Submit हो रहा है ✅');
+    submitQuiz();
+  }
 }
 
 // Submit Quiz
@@ -341,11 +353,10 @@ function submitQuiz() {
 
   currentQuestions.forEach(q => {
     const ans = currentAnswers[q.id];
-    const correctIndex = Number(q.answer); // number force
+    const correctIndex = Number(q.answer);
     const box = document.getElementById('qbox-' + q.id);
     if (!box) return;
 
-    // Reset all options to white 3D
     box.querySelectorAll('.opt').forEach(el => {
       el.classList.remove('selected', 'correct', 'wrong');
       el.style.background = 'linear-gradient(180deg,#ffffff,#f1f5f9)';
@@ -354,7 +365,6 @@ function submitQuiz() {
       el.style.boxShadow = '0 4px 0 #cbd5e1';
     });
 
-    // Correct answer always GREEN
     const correctOpt = box.querySelector('.opt[data-oi="' + correctIndex + '"]');
     if (correctOpt) {
       correctOpt.classList.add('correct');
@@ -362,8 +372,6 @@ function submitQuiz() {
       correctOpt.style.borderColor = '#15803d';
       correctOpt.style.color = '#052e16';
       correctOpt.style.boxShadow = '0 5px 0 #15803d';
-    } else {
-      console.warn('Correct opt not found for qid', q.id, 'ans', correctIndex);
     }
 
     if (ans === undefined || ans === null) {
@@ -391,7 +399,8 @@ function submitQuiz() {
 
   window.SC_QUEUE_PUSH('logTest', {
     name: studentName, chapter: currentSet, score: correct,
-    total: total, pct: pct, wrong: wrong, unattempted: unattempted, timeTaken: timeTaken
+    total: total, pct: pct, wrong: wrong, unattempted: unattempted,
+    timeTaken: timeTaken, clickTrace: clickTrace
   });
 
   const submitBtn = document.getElementById('submitBtn');
@@ -419,6 +428,7 @@ function goHome() {
 
 
 
+
 let _adminClicks = 0, _adminTimer = null;
 function handleAdminClick() {
   _adminClicks++;
@@ -433,6 +443,11 @@ function handleAdminClick() {
   _adminTimer = setTimeout(() => { _adminClicks = 0; }, 1500);
 }
 
+function showDetail(type, id) {
+  const detailEl = document.getElementById('detail-' + type + '-' + id);
+  if (detailEl) detailEl.classList.toggle('hidden');
+}
+
 async function loadAdminPanel() {
   const m = document.getElementById('adminModal');
   m.style.display = 'flex';
@@ -443,29 +458,64 @@ async function loadAdminPanel() {
     const [visits, users, tests] = await Promise.all([
       window.SC.getVisitors(), window.SC.getUsers(), window.SC.getTests()
     ]);
-    let html = '<div style="margin-bottom:10px;font-size:13px;font-weight:700;">' +
+    let html = '<div style="margin-bottom:10px;font-size:13px;font-weight:800;">' +
       '👣 Visitors: ' + visits.length + ' | 👥 Users: ' + users.length + ' | 📝 Tests: ' + tests.length + '</div>';
-    html += '<h4 style="color:#0c4a6e;">👣 Recent Visitors</h4>';
+
+    // Visitors
+    html += '<h4 style="color:#0c4a6e;">👣 Visitors (click to view detail)</h4>';
     if (!visits.length) html += '<div style="color:#888;font-size:13px;">कोई visitor नहीं</div>';
-    visits.slice(0, 30).forEach(v => {
+    visits.slice(0, 50).forEach(v => {
       const d = v.device || {};
       const t = v.created_at?.toDate ? v.created_at.toDate().toLocaleString('hi-IN') : (v.time || '-');
-      html += '<div class="visitor-card">👤 <b>' + escapeHtml(v.user_name || 'Anonymous') + '</b><br>' +
-        '📱 ' + escapeHtml(d.model || '-') + ' | ' + escapeHtml(d.os || '-') + ' | ' + escapeHtml(d.browser || '-') + '<br>' +
-        '🌐 IP: ' + escapeHtml(v.ip || '-') + '<br>🕒 ' + escapeHtml(t) + '</div>';
+      html += '<div class="visitor-card" onclick="showDetail(\'v\',\'' + v.id + '\')">' +
+        '👤 <b>' + escapeHtml(v.user_name || 'Anonymous') + '</b> <span class="pill">' + escapeHtml(v.site || '') + '</span><br>' +
+        '🌐 IP: ' + escapeHtml(v.ip || '-') + ' | 🕒 ' + escapeHtml(t) +
+        '<div id="detail-v-' + v.id + '" class="detail-box hidden">' +
+        '📱 <b>Model:</b> ' + escapeHtml(d.model || '-') + '<br>' +
+        '🖥 <b>OS:</b> ' + escapeHtml(d.os || '-') + ' | <b>Browser:</b> ' + escapeHtml(d.browser || '-') + '<br>' +
+        '📐 <b>Screen:</b> ' + escapeHtml(d.screen || '-') + ' | 🌍 <b>TZ:</b> ' + escapeHtml(d.tz || '-') + '<br>' +
+        '🗣 <b>Lang:</b> ' + escapeHtml(d.lang || '-') + '<br>' +
+        '📄 <b>Page:</b> ' + escapeHtml(v.page || '-') + '<br>' +
+        '🧬 <b>Visitor ID:</b> ' + escapeHtml(v.visitor_id || '-') +
+        '</div></div>';
     });
-    html += '<h4 style="color:#0c4a6e;">👥 Users</h4>';
+
+    // Users
+    html += '<h4 style="color:#0c4a6e;">👥 Users (click for detail)</h4>';
     if (!users.length) html += '<div style="color:#888;font-size:13px;">कोई user नहीं</div>';
-    users.slice(0, 20).forEach(u => {
-      html += '<div class="visitor-card">👤 <b>' + escapeHtml(u.name || '-') + '</b> — ' + escapeHtml(u.time || '-') + '</div>';
+    users.slice(0, 30).forEach(u => {
+      html += '<div class="visitor-card" onclick="showDetail(\'u\',\'' + u.id + '\')">' +
+        '👤 <b>' + escapeHtml(u.name || '-') + '</b> — ' + escapeHtml(u.time || '-') +
+        '<div id="detail-u-' + u.id + '" class="detail-box hidden">' +
+        '🕒 Time: ' + escapeHtml(u.time || '-') + '<br>' +
+        '🌐 Site: ' + escapeHtml(u.site || '-') + '<br>' +
+        '🆔 Doc ID: ' + escapeHtml(u.id || '-') +
+        '</div></div>';
     });
-    html += '<h4 style="color:#0c4a6e;">📝 Recent Tests</h4>';
+
+    // Tests
+    html += '<h4 style="color:#0c4a6e;">📝 Recent Tests (click for full trace)</h4>';
     if (!tests.length) html += '<div style="color:#888;font-size:13px;">कोई test नहीं</div>';
     tests.slice(0, 30).forEach(t => {
-      html += '<div class="visitor-card">👤 <b>' + escapeHtml(t.name || '-') + '</b> — ' + escapeHtml(t.chapter || '-') +
-        '<br>स्कोर: <b>' + (t.score ?? '-') + '/' + (t.total ?? '-') + '</b> (' + (t.pct ?? 0) + '%) | ⏱ ' + escapeHtml(t.timeTaken || '-') +
-        '<br><span style="color:#888;font-size:12px">' + escapeHtml(t.time || '-') + '</span></div>';
+      const trace = t.clickTrace || {};
+      const traceHtml = Object.keys(trace).length ? Object.entries(trace).map(([qid, arr]) =>
+        '<div>Q' + qid + ': ' + arr.join(' → ') + '</div>'
+      ).join('') : '<div>कोई trace नहीं</div>';
+
+      html += '<div class="visitor-card" onclick="showDetail(\'t\',\'' + t.id + '\')">' +
+        '👤 <b>' + escapeHtml(t.name || '-') + '</b> — ' + escapeHtml(t.chapter || '-') + '<br>' +
+        'स्कोर: <b>' + (t.score ?? '-') + '/' + (t.total ?? '-') + '</b> (' + (t.pct ?? 0) + '%) ' +
+        '| ❌ ' + (t.wrong ?? 0) + ' | ⏭ ' + (t.unattempted ?? 0) +
+        ' | ⏱ ' + escapeHtml(t.timeTaken || '-') +
+        '<div id="detail-t-' + t.id + '" class="detail-box hidden">' +
+        '📊 <b>Score:</b> ' + (t.score ?? '-') + '/' + (t.total ?? '-') + ' (' + (t.pct ?? 0) + '%)<br>' +
+        '❌ गलत: ' + (t.wrong ?? 0) + ' | ⏭ छोड़े: ' + (t.unattempted ?? 0) + '<br>' +
+        '⏱ समय: ' + escapeHtml(t.timeTaken || '-') + '<br>' +
+        '🕒 ' + escapeHtml(t.time || '-') + '<br>' +
+        '<b>👆 Click Trace:</b><br>' + traceHtml +
+        '</div></div>';
     });
+
     box.innerHTML = html;
   } catch (e) {
     box.innerHTML = '<span style="color:red">❌ Error: ' + escapeHtml(e.message) + '</span>';
@@ -476,18 +526,4 @@ function closeAdmin() {
   const m = document.getElementById('adminModal');
   if (m) m.style.display = 'none';
 }
-
 function openAdmin() { handleAdminClick(); }
-
-
-function closeAdmin() {
-  document.getElementById('adminModal').classList.add('hidden');
-}
-
-initApp();
-
-
-function closeAdmin() {
-  var m=document.getElementById('adminModal');
-  if(m){ m.classList.add('hidden'); m.style.display='none'; }
-}
