@@ -346,10 +346,20 @@ function submitQuiz() {
 
     box.querySelectorAll('.opt').forEach(el => {
       el.classList.remove('selected', 'correct', 'wrong');
+      el.style.background = 'linear-gradient(180deg,#ffffff,#f1f5f9)';
+      el.style.borderColor = '#cbd5e1';
+      el.style.color = '#1e293b';
+      el.style.boxShadow = '0 4px 0 #cbd5e1';
     });
 
     const correctOpt = box.querySelector('.opt[data-oi="' + q.answer + '"]');
-    if (correctOpt) correctOpt.classList.add('correct');
+    if (correctOpt) {
+      correctOpt.classList.add('correct');
+      correctOpt.style.background = 'linear-gradient(180deg,#86efac,#22c55e)';
+      correctOpt.style.borderColor = '#15803d';
+      correctOpt.style.color = '#052e16';
+      correctOpt.style.boxShadow = '0 5px 0 #15803d';
+    }
 
     if (ans === undefined) {
       unattempted++;
@@ -358,7 +368,13 @@ function submitQuiz() {
     } else {
       wrong++;
       const wrongOpt = box.querySelector('.opt[data-oi="' + ans + '"]');
-      if (wrongOpt) wrongOpt.classList.add('wrong');
+      if (wrongOpt) {
+        wrongOpt.classList.add('wrong');
+        wrongOpt.style.background = 'linear-gradient(180deg,#fca5a5,#ef4444)';
+        wrongOpt.style.borderColor = '#b91c1c';
+        wrongOpt.style.color = '#450a0a';
+        wrongOpt.style.boxShadow = '0 5px 0 #b91c1c';
+      }
     }
 
     box.querySelectorAll('input').forEach(inp => inp.disabled = true);
