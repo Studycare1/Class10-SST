@@ -387,21 +387,39 @@ function goHome() {
 
 // Admin Panel (Visitors list)
 
-async function openAdmin() {
-  const pass = prompt('Admin password डालें:');
-  if (pass !== '@1234') { alert('गलत password!'); return; }
+
+let _adminClicks = 0, _adminTimer = null;
+
+function handleAdminClick() {
+  _adminClicks++;
+  clearTimeout(_adminTimer);
+  if (_adminClicks >= 4) {
+    _adminClicks = 0;
+    const pass = prompt('🔐 Admin password डालें:');
+    if (pass === '@1234') {
+      loadAdminPanel();
+    } else if (pass !== null) {
+      alert('❌ गलत password!');
+    }
+    return;
+  }
+  // 1.5 sec ke andar 4 click na ho toh reset
+  _adminTimer = setTimeout(() => { _adminClicks = 0; }, 1500);
+}
+
+async function loadAdminPanel() {
   document.getElementById('adminModal').classList.remove('hidden');
   const box = document.getElementById('adminContent');
   box.innerHTML = 'लोड हो रहा है...';
 
   if (!window.SC) {
-    box.innerHTML = '<span style="color:red">❌ Firebase load नहीं हुआ (sc_firebase.js check करो)</span>';
+    box.innerHTML = '<span style="color:red">❌ Firebase load नहीं हुआ</span>';
     return;
   }
   try {
-    const visits = await window.SC.getVisitors();
-    const users  = await window.SC.getUsers();
-    const tests  = await window.SC.getTests();
+    const [visits, users, tests] = await Promise.all([
+      window.SC.getVisitors(), window.SC.getUsers(), window.SC.getTests()
+    ]);
 
     let html = '<div style="margin-bottom:10px;font-size:13px;">' +
       '👣 Visitors: <b>' + visits.length + '</b> | ' +
@@ -417,8 +435,7 @@ async function openAdmin() {
         '👤 <b>' + escapeHtml(v.user_name || 'Anonymous') + '</b><br>' +
         '📱 ' + escapeHtml(d.model || '-') + ' | ' + escapeHtml(d.os || '-') + ' | ' + escapeHtml(d.browser || '-') + '<br>' +
         '🌐 IP: ' + escapeHtml(v.ip || '-') + '<br>' +
-        '🕒 ' + escapeHtml(t) +
-        '</div>';
+        '🕒 ' + escapeHtml(t) + '</div>';
     });
 
     html += '<h4 style="margin:12px 0 4px;color:#3b2a7a;">👥 Users</h4>';
@@ -439,9 +456,10 @@ async function openAdmin() {
     box.innerHTML = html;
   } catch (e) {
     box.innerHTML = '<span style="color:red">❌ Error: ' + escapeHtml(e.message) + '</span>';
-    console.error(e);
   }
 }
+
+function openAdmin() { handleAdminClick(); }
 
 function closeAdmin() {
   document.getElementById('adminModal').classList.add('hidden');
