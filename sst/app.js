@@ -386,29 +386,60 @@ function goHome() {
 }
 
 // Admin Panel (Visitors list)
+
 async function openAdmin() {
+  const pass = prompt('Admin password डालें:');
+  if (pass !== '@1234') { alert('गलत password!'); return; }
   document.getElementById('adminModal').classList.remove('hidden');
   const box = document.getElementById('adminContent');
   box.innerHTML = 'लोड हो रहा है...';
+
+  if (!window.SC) {
+    box.innerHTML = '<span style="color:red">❌ Firebase load नहीं हुआ (sc_firebase.js check करो)</span>';
+    return;
+  }
   try {
-    if (window.SC && window.SC.getVisitors) {
-      const visits = await window.SC.getVisitors();
-      if (!visits.length) { box.innerHTML = 'अभी कोई visitor नहीं।'; return; }
-      box.innerHTML = visits.slice(0, 50).map(v => {
-        const d = v.device || {};
-        return '<div class="visitor-card">' +
-          '👤 <b>' + escapeHtml(v.user_name || v.name || 'Anonymous') + '</b> ' +
-          '<span class="badge">' + escapeHtml(v.site || '') + '</span><br>' +
-          '📱 ' + escapeHtml(d.model || '-') + ' | ' + escapeHtml(d.os || '-') + ' | ' + escapeHtml(d.browser || '-') + '<br>' +
-          '🌐 IP: ' + escapeHtml(v.ip || '-') + ' | 📄 Page: ' + escapeHtml(v.page || '-') + '<br>' +
-          '🕒 ' + escapeHtml(v.time || (v.created_at?.toDate ? v.created_at.toDate().toLocaleString('hi-IN') : '-')) +
-          '</div>';
-      }).join('');
-    } else {
-      box.innerHTML = 'Firebase SC object नहीं मिला।';
-    }
+    const visits = await window.SC.getVisitors();
+    const users  = await window.SC.getUsers();
+    const tests  = await window.SC.getTests();
+
+    let html = '<div style="margin-bottom:10px;font-size:13px;">' +
+      '👣 Visitors: <b>' + visits.length + '</b> | ' +
+      '👥 Users: <b>' + users.length + '</b> | ' +
+      '📝 Tests: <b>' + tests.length + '</b></div>';
+
+    html += '<h4 style="margin:8px 0 4px;color:#3b2a7a;">👣 Recent Visitors</h4>';
+    if (!visits.length) html += '<div style="color:#888;font-size:13px;">कोई visitor नहीं</div>';
+    visits.slice(0, 30).forEach(v => {
+      const d = v.device || {};
+      const t = v.created_at?.toDate ? v.created_at.toDate().toLocaleString('hi-IN') : (v.time || '-');
+      html += '<div class="visitor-card">' +
+        '👤 <b>' + escapeHtml(v.user_name || 'Anonymous') + '</b><br>' +
+        '📱 ' + escapeHtml(d.model || '-') + ' | ' + escapeHtml(d.os || '-') + ' | ' + escapeHtml(d.browser || '-') + '<br>' +
+        '🌐 IP: ' + escapeHtml(v.ip || '-') + '<br>' +
+        '🕒 ' + escapeHtml(t) +
+        '</div>';
+    });
+
+    html += '<h4 style="margin:12px 0 4px;color:#3b2a7a;">👥 Users</h4>';
+    if (!users.length) html += '<div style="color:#888;font-size:13px;">कोई user नहीं</div>';
+    users.slice(0, 20).forEach(u => {
+      html += '<div class="visitor-card">👤 <b>' + escapeHtml(u.name || '-') + '</b> — ' + escapeHtml(u.time || '-') + '</div>';
+    });
+
+    html += '<h4 style="margin:12px 0 4px;color:#3b2a7a;">📝 Recent Tests</h4>';
+    if (!tests.length) html += '<div style="color:#888;font-size:13px;">कोई test नहीं</div>';
+    tests.slice(0, 30).forEach(t => {
+      html += '<div class="visitor-card">👤 <b>' + escapeHtml(t.name || '-') + '</b> — ' +
+        escapeHtml(t.chapter || '-') + '<br>स्कोर: <b>' + (t.score ?? '-') + '/' + (t.total ?? '-') +
+        '</b> (' + (t.pct ?? 0) + '%) | ⏱ ' + escapeHtml(t.timeTaken || '-') + '<br>' +
+        '<span style="color:#888;font-size:12px">' + escapeHtml(t.time || '-') + '</span></div>';
+    });
+
+    box.innerHTML = html;
   } catch (e) {
-    box.innerHTML = 'Error: ' + e.message;
+    box.innerHTML = '<span style="color:red">❌ Error: ' + escapeHtml(e.message) + '</span>';
+    console.error(e);
   }
 }
 

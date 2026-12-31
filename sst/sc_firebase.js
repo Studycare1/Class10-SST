@@ -24,6 +24,11 @@ window.SC = {
       site: this.site,
       page: location.pathname,
       user_name: localStorage.getItem('studycare_name_class10_sst') || 'Anonymous',
+      visitor_id: localStorage.getItem('sc_vid_sst') || (() => {
+        const id = 'v_' + Date.now() + '_' + Math.random().toString(36).slice(2);
+        localStorage.setItem('sc_vid_sst', id);
+        return id;
+      })(),
       ip: data.device?.ip || 'unknown',
       device: data.device || {},
       time: data.time || new Date().toLocaleString('hi-IN'),
