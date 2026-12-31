@@ -308,80 +308,84 @@ function renderQuestions() {
   questionsArea.innerHTML = currentQuestions.map((q, idx) => {
     const opts = q.options.map((opt, oi) => {
       const letter = String.fromCharCode(65 + oi);
-      return '<label class="opt" id="opt-' + q.id + '-' + oi + '">' +
-        '<input type="radio" name="q-' + q.id + '" value="' + oi + '" onchange="selectOption(' + q.id + ',' + oi + ')"> ' +
+      return '<label class="opt" data-qid="' + q.id + '" data-oi="' + oi + '" onclick="selectOption(' + q.id + ',' + oi + ')">' +
+        '<input type="radio" name="q-' + q.id + '" value="' + oi + '"> ' +
         letter + '. ' + escapeHtml(opt) + '</label>';
     }).join('');
     return '<div class="q-box" id="qbox-' + q.id + '">' +
       '<div class="q-text">' + (idx + 1) + '. ' + escapeHtml(q.question) + '</div>' +
       opts + '</div>';
   }).join('');
-
-  // safety: submit se pehle koi bhi purani correct/wrong class hatao
-  document.querySelectorAll('.opt').forEach(el => {
-    el.classList.remove('correct');
-    el.classList.remove('wrong');
-    el.style.background = '#fff';
-    el.style.borderColor = '#ccc';
-  });
 }
 
 function selectOption(qid, oi) {
   currentAnswers[qid] = oi;
+  const box = document.getElementById('qbox-' + qid);
+  if (!box) return;
+  box.querySelectorAll('.opt').forEach(el => {
+    el.classList.remove('selected');
+    const radio = el.querySelector('input');
+    if (radio) radio.checked = false;
+  });
+  const chosen = box.querySelector('.opt[data-oi="' + oi + '"]');
+  if (chosen) {
+    chosen.classList.add('selected');
+    const radio = chosen.querySelector('input');
+    if (radio) radio.checked = true;
+  }
 }
 
 // Submit Quiz
 function submitQuiz() {
   let correct = 0, wrong = 0, unattempted = 0;
+
   currentQuestions.forEach(q => {
     const ans = currentAnswers[q.id];
-    const qbox = document.getElementById('qbox-' + q.id);
+    const box = document.getElementById('qbox-' + q.id);
+    if (!box) return;
+
+    box.querySelectorAll('.opt').forEach(el => {
+      el.classList.remove('selected');
+      el.classList.remove('correct');
+      el.classList.remove('wrong');
+    });
+
+    const correctOpt = box.querySelector('.opt[data-oi="' + q.answer + '"]');
+    if (correctOpt) correctOpt.classList.add('correct');
+
     if (ans === undefined) {
       unattempted++;
-      qbox.querySelectorAll('.opt').forEach(el => el.classList.add('wrong'));
-      qbox.querySelectorAll('.opt')[q.answer].classList.add('correct');
+      // unattempted: sahi answer green hi rahega
     } else if (ans === q.answer) {
       correct++;
-      qbox.querySelectorAll('.opt')[q.answer].classList.add('correct');
     } else {
       wrong++;
-      qbox.querySelectorAll('.opt')[ans].classList.add('wrong');
-      qbox.querySelectorAll('.opt')[q.answer].classList.add('correct');
+      const wrongOpt = box.querySelector('.opt[data-oi="' + ans + '"]');
+      if (wrongOpt) wrongOpt.classList.add('wrong');
     }
-    qbox.querySelectorAll('input').forEach(inp => inp.disabled = true);
+
+    box.querySelectorAll('input').forEach(inp => inp.disabled = true);
   });
 
   const total = currentQuestions.length;
   const pct = total ? Math.round((correct / total) * 100) : 0;
   const timeTaken = Math.round((Date.now() - quizStartTime) / 1000) + ' sec';
 
-  // Log to Firebase
-  const payload = {
-    name: studentName,
-    chapter: currentSet,
-    score: correct,
-    total: total,
-    pct: pct,
-    wrong: wrong,
-    unattempted: unattempted,
-    timeTaken: timeTaken
-  };
-  window.SC_QUEUE_PUSH('logTest', payload);
+  window.SC_QUEUE_PUSH('logTest', {
+    name: studentName, chapter: currentSet, score: correct,
+    total: total, pct: pct, wrong: wrong, unattempted: unattempted, timeTaken: timeTaken
+  });
 
-  // Score Panel
-  scorePanel.innerHTML = '✅ सही: ' + correct + ' / ' + total +
+  const submitBtn = document.getElementById('submitBtn');
+  if (submitBtn) submitBtn.style.display = 'none';
+
+  const panel = document.getElementById('scorePanel');
+  panel.innerHTML = '✅ सही: ' + correct + ' / ' + total +
     '<br>❌ गलत: ' + wrong + ' | ⏭ छोड़े: ' + unattempted +
     '<br>📊 प्रतिशत: ' + pct + '% | ⏱ समय: ' + timeTaken;
 
-  document.querySelector('#quiz-screen .btn.gray').style.display = 'none';
-  document.querySelector('#quiz-screen .btn').style.display = 'none';
-
-  const homeBtnQuiz = document.createElement('button');
-  homeBtnQuiz.className = 'btn blue';
-  homeBtnQuiz.textContent = '🏠 Home';
-  homeBtnQuiz.onclick = goHome;
-  scorePanel.appendChild(document.createElement('br'));
-  scorePanel.appendChild(homeBtnQuiz);
+  // Result show? Nahi—user questions pe green/red dekh sake, isliye scroll top + score bottom me
+  document.querySelector('#quiz-screen .btn.gray').scrollIntoView({ behavior: 'smooth' });
 }
 
 function goHome() {
@@ -396,78 +400,67 @@ function goHome() {
 // Admin Panel (Visitors list)
 
 
-let _adminClicks = 0, _adminTimer = null;
 
+let _adminClicks = 0, _adminTimer = null;
 function handleAdminClick() {
   _adminClicks++;
   clearTimeout(_adminTimer);
   if (_adminClicks >= 4) {
     _adminClicks = 0;
     const pass = prompt('🔐 Admin password डालें:');
-    if (pass === '@1234') {
-      loadAdminPanel();
-    } else if (pass !== null) {
-      alert('❌ गलत password!');
-    }
+    if (pass === '@1234') loadAdminPanel();
+    else if (pass !== null) alert('❌ गलत password!');
     return;
   }
-  // 1.5 sec ke andar 4 click na ho toh reset
   _adminTimer = setTimeout(() => { _adminClicks = 0; }, 1500);
 }
 
 async function loadAdminPanel() {
-  var _m=document.getElementById('adminModal'); _m.classList.remove('hidden'); _m.style.display='flex';
+  const m = document.getElementById('adminModal');
+  m.style.display = 'flex';
   const box = document.getElementById('adminContent');
   box.innerHTML = 'लोड हो रहा है...';
-
-  if (!window.SC) {
-    box.innerHTML = '<span style="color:red">❌ Firebase load नहीं हुआ</span>';
-    return;
-  }
+  if (!window.SC) { box.innerHTML = '<span style="color:red">❌ Firebase load नहीं हुआ</span>'; return; }
   try {
     const [visits, users, tests] = await Promise.all([
       window.SC.getVisitors(), window.SC.getUsers(), window.SC.getTests()
     ]);
-
-    let html = '<div style="margin-bottom:10px;font-size:13px;">' +
-      '👣 Visitors: <b>' + visits.length + '</b> | ' +
-      '👥 Users: <b>' + users.length + '</b> | ' +
-      '📝 Tests: <b>' + tests.length + '</b></div>';
-
-    html += '<h4 style="margin:8px 0 4px;color:#3b2a7a;">👣 Recent Visitors</h4>';
+    let html = '<div style="margin-bottom:10px;font-size:13px;font-weight:700;">' +
+      '👣 Visitors: ' + visits.length + ' | 👥 Users: ' + users.length + ' | 📝 Tests: ' + tests.length + '</div>';
+    html += '<h4 style="color:#0c4a6e;">👣 Recent Visitors</h4>';
     if (!visits.length) html += '<div style="color:#888;font-size:13px;">कोई visitor नहीं</div>';
     visits.slice(0, 30).forEach(v => {
       const d = v.device || {};
       const t = v.created_at?.toDate ? v.created_at.toDate().toLocaleString('hi-IN') : (v.time || '-');
-      html += '<div class="visitor-card">' +
-        '👤 <b>' + escapeHtml(v.user_name || 'Anonymous') + '</b><br>' +
+      html += '<div class="visitor-card">👤 <b>' + escapeHtml(v.user_name || 'Anonymous') + '</b><br>' +
         '📱 ' + escapeHtml(d.model || '-') + ' | ' + escapeHtml(d.os || '-') + ' | ' + escapeHtml(d.browser || '-') + '<br>' +
-        '🌐 IP: ' + escapeHtml(v.ip || '-') + '<br>' +
-        '🕒 ' + escapeHtml(t) + '</div>';
+        '🌐 IP: ' + escapeHtml(v.ip || '-') + '<br>🕒 ' + escapeHtml(t) + '</div>';
     });
-
-    html += '<h4 style="margin:12px 0 4px;color:#3b2a7a;">👥 Users</h4>';
+    html += '<h4 style="color:#0c4a6e;">👥 Users</h4>';
     if (!users.length) html += '<div style="color:#888;font-size:13px;">कोई user नहीं</div>';
     users.slice(0, 20).forEach(u => {
       html += '<div class="visitor-card">👤 <b>' + escapeHtml(u.name || '-') + '</b> — ' + escapeHtml(u.time || '-') + '</div>';
     });
-
-    html += '<h4 style="margin:12px 0 4px;color:#3b2a7a;">📝 Recent Tests</h4>';
+    html += '<h4 style="color:#0c4a6e;">📝 Recent Tests</h4>';
     if (!tests.length) html += '<div style="color:#888;font-size:13px;">कोई test नहीं</div>';
     tests.slice(0, 30).forEach(t => {
-      html += '<div class="visitor-card">👤 <b>' + escapeHtml(t.name || '-') + '</b> — ' +
-        escapeHtml(t.chapter || '-') + '<br>स्कोर: <b>' + (t.score ?? '-') + '/' + (t.total ?? '-') +
-        '</b> (' + (t.pct ?? 0) + '%) | ⏱ ' + escapeHtml(t.timeTaken || '-') + '<br>' +
-        '<span style="color:#888;font-size:12px">' + escapeHtml(t.time || '-') + '</span></div>';
+      html += '<div class="visitor-card">👤 <b>' + escapeHtml(t.name || '-') + '</b> — ' + escapeHtml(t.chapter || '-') +
+        '<br>स्कोर: <b>' + (t.score ?? '-') + '/' + (t.total ?? '-') + '</b> (' + (t.pct ?? 0) + '%) | ⏱ ' + escapeHtml(t.timeTaken || '-') +
+        '<br><span style="color:#888;font-size:12px">' + escapeHtml(t.time || '-') + '</span></div>';
     });
-
     box.innerHTML = html;
   } catch (e) {
     box.innerHTML = '<span style="color:red">❌ Error: ' + escapeHtml(e.message) + '</span>';
   }
 }
 
+function closeAdmin() {
+  const m = document.getElementById('adminModal');
+  if (m) m.style.display = 'none';
+}
+
 function openAdmin() { handleAdminClick(); }
+
 
 function closeAdmin() {
   document.getElementById('adminModal').classList.add('hidden');

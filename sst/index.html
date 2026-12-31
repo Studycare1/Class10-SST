@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="hi" data-site="class10-sst">
+<html lang="hi" data-site="chanakya-classes-10-sst">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>10th SST (BSEB) — Setwise MCQ Test</title>
+<title>Chanakya Classes — 10th SST (BSEB) MCQ Test</title>
 <script>
 window.SC_QUEUE_PUSH = function(type, data) {
   window.__scQueue = window.__scQueue || [];
@@ -11,38 +11,151 @@ window.SC_QUEUE_PUSH = function(type, data) {
 };
 </script>
 <style>
-  body { font-family: Arial, sans-serif; background: #f4f6fb; margin: 0; padding: 15px; color: #222; }
-  .card { background: #fff; border-radius: 12px; padding: 16px; max-width: 700px; margin: auto; box-shadow: 0 3px 10px rgba(0,0,0,0.08); }
-  h1 { text-align: center; color: #3b2a7a; font-size: 22px; margin-bottom: 4px; }
-  .sub { text-align: center; color: #666; font-size: 13px; margin-bottom: 18px; }
-  .set-btn { display: block; width: 100%; padding: 14px; margin: 10px 0; font-size: 16px; font-weight: bold; background: #5b3cc4; color: #fff; border: none; border-radius: 10px; cursor: pointer; }
-  .set-btn:hover { background: #472ea3; }
-  .q-box { margin-bottom: 18px; padding: 12px; border: 1px solid #e0e0e0; border-radius: 8px; }
-  .q-text { font-weight: bold; margin-bottom: 8px; }
-  .opt { display: block; padding: 8px; margin: 5px 0; border: 1px solid #ccc; border-radius: 6px; cursor: pointer; background: #fff; color: #222; }
-  .opt.correct { background: #d4edda !important; border-color: #28a745 !important; font-weight: bold; }
-  .opt.wrong { background: #f8d7da !important; border-color: #dc3545 !important; }
-  .btn { padding: 10px 16px; border: none; border-radius: 8px; background: #28a745; color: #fff; font-weight: bold; cursor: pointer; margin: 5px; }
-  .btn.blue { background: #007bff; }
-  .btn.gray { background: #6c757d; }
-  .score-box { text-align: center; font-size: 18px; font-weight: bold; padding: 15px; background: #eef6ff; border-radius: 10px; margin-top: 15px; }
-  .hidden { display: none; }
+  * { box-sizing: border-box; }
+  body {
+    font-family: 'Segoe UI', Arial, sans-serif;
+    background: linear-gradient(135deg, #e0f2fe 0%, #bae6fd 100%);
+    margin: 0; padding: 15px; color: #1e293b; min-height: 100vh;
+  }
+  .card {
+    background: #ffffff; border-radius: 18px; padding: 18px;
+    max-width: 720px; margin: auto;
+    box-shadow: 0 10px 30px rgba(14, 116, 144, 0.15);
+  }
+  .top-nav {
+    display: flex; justify-content: space-between; align-items: center;
+    margin-bottom: 8px;
+  }
+  .brand {
+    font-weight: 800; color: #0369a1; font-size: 17px;
+    letter-spacing: 0.3px;
+  }
+  .admin-link {
+    color: #0284c7; font-size: 13px; font-weight: 700;
+    cursor: pointer; padding: 5px 10px; border-radius: 8px;
+    background: #e0f2fe;
+  }
+  h1 {
+    text-align: center; color: #0c4a6e; font-size: 24px;
+    margin: 8px 0 2px; font-weight: 800;
+  }
+  .sub { text-align: center; color: #64748b; font-size: 13px; margin-bottom: 18px; }
+
+  /* 3D Sky Blue Buttons */
+  .set-btn {
+    display: block; width: 100%; padding: 16px; margin: 12px 0;
+    font-size: 17px; font-weight: 800; color: #fff;
+    background: linear-gradient(180deg, #38bdf8 0%, #0284c7 100%);
+    border: none; border-radius: 14px; cursor: pointer;
+    box-shadow: 0 6px 0 #075985, 0 10px 18px rgba(2, 132, 199, 0.35);
+    transform: translateY(0); transition: all 0.1s ease;
+    text-shadow: 0 1px 2px rgba(0,0,0,0.2);
+  }
+  .set-btn:active {
+    transform: translateY(4px);
+    box-shadow: 0 2px 0 #075985, 0 4px 8px rgba(2, 132, 199, 0.3);
+  }
+
+  .q-box {
+    margin-bottom: 18px; padding: 14px; border: 1px solid #e2e8f0;
+    border-radius: 14px; background: #f8fafc;
+  }
+  .q-text { font-weight: 700; margin-bottom: 10px; font-size: 15px; color: #0f172a; }
+
+  .opt {
+    display: block; padding: 12px 14px; margin: 8px 0;
+    border: 1.5px solid #cbd5e1; border-radius: 12px;
+    cursor: pointer; background: #ffffff !important;
+    color: #1e293b !important; font-size: 15px;
+    transition: all 0.15s ease;
+  }
+  .opt input { margin-right: 8px; }
+
+  /* Selected by user before submit */
+  .opt.selected {
+    background: #e0f2fe !important;
+    border-color: #0284c7 !important;
+    box-shadow: 0 0 0 2px rgba(2,132,199,0.25);
+  }
+
+  /* After submit */
+  .opt.correct {
+    background: #dcfce7 !important;
+    border-color: #16a34a !important;
+    color: #14532d !important;
+    font-weight: 700;
+  }
+  .opt.wrong {
+    background: #fee2e2 !important;
+    border-color: #dc2626 !important;
+    color: #7f1d1d !important;
+    font-weight: 700;
+  }
+
+  .btn {
+    padding: 12px 18px; border: none; border-radius: 12px;
+    background: linear-gradient(180deg, #22c55e 0%, #16a34a 100%);
+    color: #fff; font-weight: 800; cursor: pointer; margin: 6px;
+    box-shadow: 0 4px 0 #15803d; transition: all 0.1s ease;
+    font-size: 15px;
+  }
+  .btn:active { transform: translateY(3px); box-shadow: 0 1px 0 #15803d; }
+  .btn.blue {
+    background: linear-gradient(180deg, #38bdf8 0%, #0284c7 100%);
+    box-shadow: 0 4px 0 #075985;
+  }
+  .btn.gray {
+    background: linear-gradient(180deg, #94a3b8 0%, #64748b 100%);
+    box-shadow: 0 4px 0 #475569;
+  }
+
+  .score-box {
+    text-align: center; font-size: 17px; font-weight: 700;
+    padding: 16px; background: #e0f2fe; border-radius: 14px;
+    margin-top: 15px; color: #0c4a6e; line-height: 1.7;
+  }
+  .hidden { display: none !important; }
+
   .name-row { display: flex; gap: 8px; margin-bottom: 15px; }
-  .name-row input { flex: 1; padding: 10px; border-radius: 8px; border: 1px solid #ccc; }
-  .name-row button { padding: 10px 15px; border-radius: 8px; border: none; background: #3b2a7a; color: #fff; font-weight: bold; }
-  .top-nav { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
-  .admin-link { color: #5b3cc4; font-size: 13px; text-decoration: none; font-weight: bold; cursor: pointer; }
-  .modal { position: fixed; inset: 0; background: rgba(0,0,0,0.5); display: flex; align-items: center; justify-content: center; z-index: 99; }
-  .modal-content { background: #fff; padding: 18px; border-radius: 12px; max-width: 90%; max-height: 80%; overflow: auto; width: 500px; }
-  .visitor-card { border-bottom: 1px solid #eee; padding: 10px 0; font-size: 13px; }
-  .badge { background: #28a745; color: #fff; padding: 3px 8px; border-radius: 20px; font-size: 11px; }
+  .name-row input {
+    flex: 1; padding: 12px; border-radius: 12px;
+    border: 1.5px solid #bae6fd; font-size: 15px; outline: none;
+  }
+  .name-row input:focus { border-color: #0284c7; }
+  .name-row button {
+    padding: 12px 16px; border-radius: 12px; border: none;
+    background: linear-gradient(180deg, #38bdf8 0%, #0284c7 100%);
+    color: #fff; font-weight: 800; box-shadow: 0 4px 0 #075985;
+  }
+  .welcome { font-size: 13px; color: #0369a1; font-weight: 600; margin-bottom: 10px; }
+
+  .modal {
+    position: fixed; inset: 0; background: rgba(15,23,42,0.6);
+    display: none; align-items: center; justify-content: center; z-index: 99;
+  }
+  .modal-content {
+    background: #fff; padding: 18px; border-radius: 16px;
+    max-width: 92%; max-height: 82%; overflow: auto; width: 540px;
+  }
+  .visitor-card {
+    border-bottom: 1px solid #e2e8f0; padding: 10px 0;
+    font-size: 13px; line-height: 1.6;
+  }
+  .badge {
+    background: #0284c7; color: #fff; padding: 2px 8px;
+    border-radius: 20px; font-size: 11px;
+  }
+  .footer-vis {
+    text-align: center; margin-top: 14px; font-size: 13px;
+    color: #0369a1; font-weight: 600;
+  }
 </style>
 </head>
 <body>
 <div class="card">
   <div class="top-nav">
-    <span style="font-weight:bold;color:#3b2a7a;">📚 StudyCare</span>
-    <a class="admin-link" onclick="openAdmin()">🔐 Admin History</a>
+    <span class="brand">🎓 Chanakya Classes</span>
+    <a class="admin-link" onclick="handleAdminClick()">🔐 Admin</a>
   </div>
   <h1>10th SST (BSEB)</h1>
   <div class="sub">Setwise MCQ Test — प्रश्न: <span id="totalQ"></span></div>
@@ -50,41 +163,39 @@ window.SC_QUEUE_PUSH = function(type, data) {
   <div id="home-screen">
     <div class="name-row">
       <input id="nameInput" placeholder="अपना नाम लिखें" />
-      <button onclick="saveName()">सेव करें</button>
+      <button onclick="saveName()">सेव</button>
     </div>
-    <div id="welcomeMsg" style="font-size:13px;color:#555;margin-bottom:10px;"></div>
+    <div id="welcomeMsg" class="welcome"></div>
     <div id="setList"></div>
-    <div style="text-align:center;margin-top:12px;font-size:13px;color:#666;">
+    <div class="footer-vis">
       👥 Total Visitors: <span id="visitorCount">...</span>
     </div>
   </div>
 
   <div id="quiz-screen" class="hidden">
-    <h2 id="quizTitle" style="color:#3b2a7a;font-size:18px;"></h2>
-    <div id="quizProgress" style="font-size:13px;color:#666;margin-bottom:10px;"></div>
+    <h2 id="quizTitle" style="color:#0c4a6e;font-size:18px;"></h2>
+    <div id="quizProgress" style="font-size:13px;color:#64748b;margin-bottom:10px;"></div>
     <div id="questionsArea"></div>
-    <div style="text-align:center;margin-top:15px;">
-      <button class="btn" onclick="submitQuiz()">✅ Submit</button>
+    <div style="text-align:center;margin-top:18px;">
+      <button class="btn" id="submitBtn" onclick="submitQuiz()">✅ Submit Test</button>
       <button class="btn gray" onclick="goHome()">🏠 Home</button>
     </div>
   </div>
 
   <div id="result-screen" class="hidden">
-    <h2 style="text-align:center;color:#3b2a7a;">📊 Result</h2>
+    <h2 style="text-align:center;color:#0c4a6e;">📊 Result</h2>
     <div id="scorePanel" class="score-box"></div>
-    <div id="reviewArea" style="margin-top:15px;"></div>
-    <div style="text-align:center;margin-top:15px;">
+    <div style="text-align:center;margin-top:16px;">
       <button class="btn blue" onclick="goHome()">🏠 Home</button>
     </div>
   </div>
 </div>
 
-<div id="adminModal" class="modal" style="display:none;">
+<div id="adminModal" class="modal">
   <div class="modal-content">
-    <h3>📜 Admin — Visitors & Users</h3>
-    <div style="font-size:12px;color:#666;margin-bottom:8px;">(Demo open — isko password se protect karna ho toh batao)</div>
+    <h3 style="color:#0c4a6e;margin-top:0;">📜 Admin — Visitors & Users</h3>
     <div id="adminContent">लोड हो रहा है...</div>
-    <div style="text-align:right;margin-top:10px;">
+    <div style="text-align:right;margin-top:12px;">
       <button class="btn gray" onclick="closeAdmin()">बंद करें</button>
     </div>
   </div>
