@@ -341,9 +341,11 @@ function submitQuiz() {
 
   currentQuestions.forEach(q => {
     const ans = currentAnswers[q.id];
+    const correctIndex = Number(q.answer); // number force
     const box = document.getElementById('qbox-' + q.id);
     if (!box) return;
 
+    // Reset all options to white 3D
     box.querySelectorAll('.opt').forEach(el => {
       el.classList.remove('selected', 'correct', 'wrong');
       el.style.background = 'linear-gradient(180deg,#ffffff,#f1f5f9)';
@@ -352,18 +354,21 @@ function submitQuiz() {
       el.style.boxShadow = '0 4px 0 #cbd5e1';
     });
 
-    const correctOpt = box.querySelector('.opt[data-oi="' + q.answer + '"]');
+    // Correct answer always GREEN
+    const correctOpt = box.querySelector('.opt[data-oi="' + correctIndex + '"]');
     if (correctOpt) {
       correctOpt.classList.add('correct');
       correctOpt.style.background = 'linear-gradient(180deg,#86efac,#22c55e)';
       correctOpt.style.borderColor = '#15803d';
       correctOpt.style.color = '#052e16';
       correctOpt.style.boxShadow = '0 5px 0 #15803d';
+    } else {
+      console.warn('Correct opt not found for qid', q.id, 'ans', correctIndex);
     }
 
-    if (ans === undefined) {
+    if (ans === undefined || ans === null) {
       unattempted++;
-    } else if (ans === q.answer) {
+    } else if (Number(ans) === correctIndex) {
       correct++;
     } else {
       wrong++;
