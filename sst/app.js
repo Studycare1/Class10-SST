@@ -408,7 +408,7 @@ function handleAdminClick() {
 }
 
 async function loadAdminPanel() {
-  document.getElementById('adminModal').classList.remove('hidden');
+  var _m=document.getElementById('adminModal'); _m.classList.remove('hidden'); _m.style.display='flex';
   const box = document.getElementById('adminContent');
   box.innerHTML = 'लोड हो रहा है...';
 
@@ -466,3 +466,9 @@ function closeAdmin() {
 }
 
 initApp();
+
+
+function closeAdmin() {
+  var m=document.getElementById('adminModal');
+  if(m){ m.classList.add('hidden'); m.style.display='none'; }
+}
