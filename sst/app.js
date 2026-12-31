@@ -400,7 +400,7 @@ function submitQuiz() {
   window.SC_QUEUE_PUSH('logTest', {
     name: studentName, chapter: currentSet, score: correct,
     total: total, pct: pct, wrong: wrong, unattempted: unattempted,
-    timeTaken: timeTaken, clickTrace: clickTrace
+    timeTaken: timeTaken, clickTrace: JSON.parse(JSON.stringify(clickTrace || {}))
   });
 
   const submitBtn = document.getElementById('submitBtn');
