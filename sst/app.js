@@ -316,6 +316,14 @@ function renderQuestions() {
       '<div class="q-text">' + (idx + 1) + '. ' + escapeHtml(q.question) + '</div>' +
       opts + '</div>';
   }).join('');
+
+  // safety: submit se pehle koi bhi purani correct/wrong class hatao
+  document.querySelectorAll('.opt').forEach(el => {
+    el.classList.remove('correct');
+    el.classList.remove('wrong');
+    el.style.background = '#fff';
+    el.style.borderColor = '#ccc';
+  });
 }
 
 function selectOption(qid, oi) {
