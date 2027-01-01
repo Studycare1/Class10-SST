@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="hi" data-site="chanakya-classes-10-math">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Chanakya Classes — 10th Math (BSEB) MCQ Test</title>
+<script>
+window.SC_QUEUE_PUSH = function(type, data) {
+  window.__scQueue = window.__scQueue || [];
+  window.__scQueue.push([type, data]);
+};
+</script>
+<style>
+  * { box-sizing: border-box; }
+  body { font-family:'Segoe UI',Arial,sans-serif; background:linear-gradient(135deg,#e0f2fe 0%,#bae6fd 50%,#7dd3fc 100%); margin:0; padding:15px; color:#0f172a; min-height:100vh; }
+  .card { background:rgba(255,255,255,0.95); border-radius:20px; padding:18px; max-width:760px; margin:auto; box-shadow:0 14px 34px rgba(2,132,199,0.22); border:1px solid #bae6fd; }
+  .top-nav { display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; }
+  .brand { font-weight:900; color:#075985; font-size:18px; }
+  .admin-link { color:#0369a1; font-size:13px; font-weight:800; cursor:pointer; padding:7px 12px; border-radius:10px; background:#e0f2fe; box-shadow:0 3px 0 #7dd3fc; }
+  h1 { text-align:center; color:#0c4a6e; font-size:25px; margin:8px 0 2px; font-weight:900; }
+  .sub { text-align:center; color:#475569; font-size:13px; margin-bottom:18px; }
+  .set-btn { display:block; width:100%; padding:17px; margin:13px 0; font-size:18px; font-weight:900; color:#fff; background:linear-gradient(180deg,#7dd3fc 0%,#38bdf8 35%,#0284c7 100%); border:none; border-radius:16px; cursor:pointer; box-shadow:0 7px 0 #075985,0 13px 20px rgba(2,132,199,0.38); transition:all .1s ease; text-shadow:0 1px 2px rgba(0,0,0,.25); }
+  .set-btn:active { transform:translateY(5px); box-shadow:0 2px 0 #075985; }
+  .q-box { margin-bottom:20px; padding:15px; border-radius:16px; background:linear-gradient(180deg,#fff,#f0f9ff); border:1.5px solid #bae6fd; box-shadow:0 6px 0 #bae6fd,0 10px 18px rgba(2,132,199,.12); }
+  .q-text { font-weight:900; margin-bottom:12px; font-size:15.5px; color:#0c4a6e; }
+  .opt { display:block; padding:13px 15px; margin:10px 0; border-radius:13px; cursor:pointer; font-size:15px; font-weight:600; background:linear-gradient(180deg,#fff,#f1f5f9)!important; border:1.5px solid #cbd5e1; color:#1e293b!important; box-shadow:0 4px 0 #cbd5e1,0 6px 10px rgba(15,23,42,.08); transition:all .12s ease; }
+  .opt input { margin-right:9px; accent-color:#0284c7; }
+  .opt.selected { background:linear-gradient(180deg,#e0f2fe,#bae6fd)!important; border-color:#0284c7!important; box-shadow:0 4px 0 #0284c7; color:#0c4a6e!important; }
+  .opt.correct { background:linear-gradient(180deg,#86efac,#22c55e)!important; border-color:#15803d!important; color:#052e16!important; font-weight:900; box-shadow:0 5px 0 #15803d; }
+  .opt.wrong { background:linear-gradient(180deg,#fca5a5,#ef4444)!important; border-color:#b91c1c!important; color:#450a0a!important; font-weight:900; box-shadow:0 5px 0 #b91c1c; }
+  .btn { padding:13px 20px; border:none; border-radius:14px; background:linear-gradient(180deg,#4ade80,#16a34a); color:#fff; font-weight:900; cursor:pointer; margin:6px; box-shadow:0 5px 0 #15803d; font-size:15px; }
+  .btn:active { transform:translateY(4px); }
+  .btn.blue { background:linear-gradient(180deg,#7dd3fc,#0284c7); box-shadow:0 5px 0 #075985; }
+  .btn.gray { background:linear-gradient(180deg,#cbd5e1,#64748b); box-shadow:0 5px 0 #475569; }
+  .score-box { text-align:center; font-size:17px; font-weight:800; padding:16px; background:#e0f2fe; border-radius:14px; margin-top:15px; color:#0c4a6e; line-height:1.8; }
+  .hidden { display:none!important; }
+  .name-row { display:flex; gap:8px; margin-bottom:15px; }
+  .name-row input { flex:1; padding:13px; border-radius:13px; border:1.5px solid #7dd3fc; font-size:15px; }
+  .name-row button { padding:13px 18px; border-radius:13px; border:none; background:linear-gradient(180deg,#7dd3fc,#0284c7); color:#fff; font-weight:900; cursor:pointer; box-shadow:0 5px 0 #075985; }
+  .welcome { font-size:13px; color:#0369a1; font-weight:700; margin-bottom:10px; }
+  .modal { position:fixed; inset:0; background:rgba(15,23,42,.65); display:none; align-items:center; justify-content:center; z-index:99; }
+  .modal-content { background:#fff; padding:18px; border-radius:18px; max-width:94%; max-height:84%; overflow:auto; width:560px; }
+  .visitor-card { border-bottom:1px solid #e2e8f0; padding:10px; font-size:13px; line-height:1.6; cursor:pointer; border-radius:8px; margin-bottom:6px; background:#f8fafc; }
+  .detail-box { background:#f1f5f9; padding:12px; border-radius:10px; font-size:13px; line-height:1.7; margin-top:8px; border:1px solid #cbd5e1; }
+  .pill { display:inline-block; background:#0284c7; color:#fff; padding:2px 8px; border-radius:20px; font-size:11px; margin-right:4px; }
+  .footer-vis { text-align:center; margin-top:14px; font-size:13px; color:#0369a1; font-weight:700; }
+</style>
+</head>
+<body>
+<div class="card">
+  <div class="top-nav">
+    <span class="brand">🎓 Chanakya Classes</span>
+    <a class="admin-link" onclick="handleAdminClick()">🔐 Admin</a>
+  </div>
+  <h1>10th Math (BSEB)</h1>
+  <div class="sub">Setwise MCQ Test — प्रश्न: <span id="totalQ"></span> (कोई भी 40 करें, auto submit!)</div>
+
+  <div id="home-screen">
+    <div class="name-row">
+      <input id="nameInput" placeholder="अपना नाम लिखें" />
+      <button onclick="saveName()">सेव</button>
+    </div>
+    <div id="welcomeMsg" class="welcome"></div>
+    <div id="setList"></div>
+    <div class="footer-vis">👥 Total Visitors: <span id="visitorCount">...</span></div>
+  </div>
+
+  <div id="quiz-screen" class="hidden">
+    <h2 id="quizTitle" style="color:#0c4a6e;font-size:18px;"></h2>
+    <div id="quizProgress" style="font-size:13px;color:#64748b;margin-bottom:10px;"></div>
+    <div id="questionsArea"></div>
+    <div style="text-align:center;margin-top:18px;">
+      <button class="btn" id="submitBtn" onclick="submitQuiz()">✅ Submit Test</button>
+      <button class="btn gray" onclick="goHome()">🏠 Home</button>
+    </div>
+  </div>
+
+  <div id="result-screen" class="hidden">
+    <h2 style="text-align:center;color:#0c4a6e;">📊 Result</h2>
+    <div id="scorePanel" class="score-box"></div>
+    <div style="text-align:center;margin-top:16px;">
+      <button class="btn blue" onclick="goHome()">🏠 Home</button>
+    </div>
+  </div>
+</div>
+
+<div id="adminModal" class="modal">
+  <div class="modal-content">
+    <h3 style="color:#0c4a6e;margin-top:0;">📜 Admin — Visitors & Users</h3>
+    <div id="adminContent">लोड हो रहा है...</div>
+    <div style="text-align:right;margin-top:12px;">
+      <button class="btn gray" onclick="closeAdmin()">बंद करें</button>
+    </div>
+  </div>
+</div>
+
+<script src="app.js?v=2"></script>
+<script type="module" src="sc_firebase.js?v=2"></script>
+</body>
+</html>
