@@ -142,15 +142,28 @@ window.SC_QUEUE_PUSH = function(type, data) {
   }
   .footer-vis { text-align: center; margin-top: 14px; font-size: 13px; color: #0369a1; font-weight: 700; }
 </style>
-</head>
+<script src="https://cdn.jsdelivr.net/npm/eruda"></script><script>eruda.init();</script></head>
 <body>
+
+<div id="scErrBox" style="display:none;background:#fee2e2;color:#7f1d1d;padding:10px;font-size:13px;border:2px solid #dc2626;border-radius:10px;margin-bottom:10px;white-space:pre-wrap;"></div>
+<script>
+window.addEventListener('error', function(e){
+  var b=document.getElementById('scErrBox');
+  if(b){ b.style.display='block'; b.textContent += '❌ ' + e.message + ' (line ' + e.lineno + ')\n'; }
+});
+window.addEventListener('unhandledrejection', function(e){
+  var b=document.getElementById('scErrBox');
+  if(b){ b.style.display='block'; b.textContent += '⚠️ Promise: ' + (e.reason && e.reason.message || e.reason) + '\n'; }
+});
+</script>
+
 <div class="card">
   <div class="top-nav">
     <span class="brand">🎓 Chanakya Classes</span>
     <a class="admin-link" onclick="handleAdminClick()">🔐 Admin</a>
   </div>
   <h1>10th SST (BSEB)</h1>
-  <div class="sub">Setwise MCQ Test — प्रश्न: <span id="totalQ"></span> (कोई भी 40 करें, auto submit!)</div>
+  <div class="sub">Setwise MCQ Test — प्रश्न: <span id="totalQ">?</span> (कोई भी 40 करें, auto submit!)</div>
 
   <div id="home-screen">
     <div class="name-row">
